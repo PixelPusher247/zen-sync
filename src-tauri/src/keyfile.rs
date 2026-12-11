@@ -7,7 +7,7 @@
 //! passphrase re-wraps the key; snapshots don't need re-encrypting.
 
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
-use rand::RngCore;
+use rand::Rng;
 use serde::{Deserialize, Serialize};
 
 use crate::crypto::{self, DataKey};
@@ -107,7 +107,7 @@ fn derive_kek(secret: &[u8], salt: &[u8], params: KdfParams) -> Result<[u8; 32],
 
 fn wrap_key(key: &DataKey, secret: &[u8], slot: Slot, params: KdfParams) -> Result<WrappedKey, String> {
     let mut salt = [0u8; SALT_LEN];
-    rand::thread_rng().fill_bytes(&mut salt);
+    rand::rng().fill_bytes(&mut salt);
     let kek = derive_kek(secret, &salt, params)?;
     let (nonce, ciphertext) = crypto::seal(&kek, key.bytes(), slot.aad())?;
     Ok(WrappedKey {
@@ -254,7 +254,7 @@ pub struct RecoveryCode(String);
 impl RecoveryCode {
     pub fn generate() -> Self {
         let mut bytes = [0u8; CODE_LEN];
-        rand::thread_rng().fill_bytes(&mut bytes);
+        rand::rng().fill_bytes(&mut bytes);
         // 256 is a multiple of 32, so masking keeps every symbol equally likely.
         Self(bytes.iter().map(|b| ALPHABET[(b & 31) as usize] as char).collect())
     }

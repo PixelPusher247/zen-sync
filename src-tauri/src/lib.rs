@@ -287,10 +287,13 @@ async fn restore_saved_sign_in(state: &Arc<Mutex<AppState>>, app: &tauri::AppHan
 /// request; older versions reject the attribute and stay square.
 #[cfg(windows)]
 fn round_corners(window: &tauri::WebviewWindow) {
+    use windows::Win32::Foundation::HWND;
     use windows::Win32::Graphics::Dwm::{
         DwmSetWindowAttribute, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND,
     };
     let Ok(hwnd) = window.hwnd() else { return };
+    // Tauri's HWND comes from its own `windows` version; both wrap the raw handle.
+    let hwnd = HWND(hwnd.0);
     // SAFETY: `hwnd` is our live window and the value matches the attribute's size.
     let result = unsafe {
         DwmSetWindowAttribute(

@@ -1,6 +1,6 @@
 [package]
 name = "zen-sync"
-version = "0.6.1"
+version = "0.6.2"
 edition = "2021"
 description = "Encrypted Zen Browser profile backups via GitHub"
 
@@ -9,58 +9,57 @@ name = "zen_sync_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build = { version = "2.8.0", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+tauri = { version = "2.13.0", features = [] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 
 # Process detection
-sysinfo = "0.30"
+sysinfo = "0.40.5"
 
 # Profile discovery
-dirs = "5"
+dirs = "7.0.0"
 
 # Crypto: AES-256-GCM for snapshots, Argon2id to derive the key that wraps
-# the snapshot key from a passphrase or recovery code. argon2 is held at 0.5,
-# whose dependencies are already in the tree.
-aes-gcm = "0.10"
-argon2 = { version = "0.5", default-features = false, features = ["alloc"] }
-generic-array = "0.14"
-sha2 = "0.10"
-rand = "0.8"
-base64 = "0.22"
+# the snapshot key from a passphrase or recovery code.
+aes-gcm = "0.11.1"
+argon2 = { version = "0.6.0", default-features = false, features = ["alloc"] }
+sha2 = "0.11.3"
+rand = "0.10.5"
+base64 = "0.23.1"
 
-# HTTP client for GitHub API
-reqwest = { version = "0.12", features = ["json"] }
-tokio = { version = "1", features = ["full"] }
+# HTTP client for GitHub API. native-tls (Windows SChannel) as before:
+# reqwest 0.13 defaults to rustls with aws-lc-rs.
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "native-tls", "charset", "http2", "system-proxy"] }
+tokio = { version = "1.54.1", features = ["full"] }
 
 # OS keychain for token + encryption key storage
-keyring = { version = "3", features = ["windows-native"] }
+keyring = "4.2.0"
 
 # Extension storage: IndexedDB WAL checkpoint and origin rewrite
-rusqlite = { version = "0.31", features = ["bundled"] }
+rusqlite = { version = "0.44.0", features = ["bundled"] }
 
 # Snapshot archive format
-zip = { version = "8.6.0", default-features = false, features = ["deflate"] }
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 
 # Machine hostname
-hostname = "0.4"
+hostname = "0.4.2"
 
 # Tauri plugins
-tauri-plugin-updater = "2"
-tauri-plugin-autostart = "2"
-tauri-plugin-oauth = "2"
-tauri-plugin-opener = "2"
-tauri-plugin-notification = "2"
+tauri-plugin-updater = "2.14.1"
+tauri-plugin-autostart = "2.7.0"
+tauri-plugin-oauth = "2.1.0"
+tauri-plugin-opener = "2.7.3"
+tauri-plugin-notification = "2.8.1"
 
 # Rounded corners for the frameless main window
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.61", features = ["Win32_Graphics_Dwm"] }
+windows = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Graphics_Dwm"] }
 
 [dev-dependencies]
-tempfile = "3"
+tempfile = "3.27.0"
 
 [features]
 custom-protocol = ["tauri/custom-protocol"]

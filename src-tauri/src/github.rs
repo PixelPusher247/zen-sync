@@ -244,9 +244,9 @@ fn query_param(url: &str, name: &str) -> Option<String> {
 
 /// Random hex string for the OAuth `state` parameter.
 fn random_state() -> String {
-    use rand::RngCore;
+    use rand::Rng;
     let mut bytes = [0u8; 16];
-    rand::thread_rng().fill_bytes(&mut bytes);
+    rand::rng().fill_bytes(&mut bytes);
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 

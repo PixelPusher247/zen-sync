@@ -1,12 +1,17 @@
-use sysinfo::{ProcessRefreshKind, System, UpdateKind};
+use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 
 /// Returns true if the Zen browser process is running under the current user.
 /// zen-sync hard-blocks all backup/restore operations while Zen is open to
 /// prevent SQLite corruption and browser state weirdness.
 pub fn is_running() -> bool {
     // Only names and owners: the UI polls this every few seconds.
-    let mut sys = System::new();
-    sys.refresh_processes_specifics(ProcessRefreshKind::new().with_user(UpdateKind::OnlyIfNotSet));
+    // No process list counts as running: wrongly blocking is safe (see below).
+    let Ok(mut sys) = System::new() else { return true };
+    sys.refresh_processes_specifics(
+        ProcessesToUpdate::All,
+        true,
+        ProcessRefreshKind::nothing().with_user(UpdateKind::OnlyIfNotSet),
+    );
 
     let my_pid = sysinfo::Pid::from(std::process::id() as usize);
     let my_uid = sys.process(my_pid).and_then(|p| p.user_id()).cloned();
@@ -15,7 +20,7 @@ pub fn is_running() -> bool {
         if p.pid() == my_pid {
             return false;
         }
-        let name = p.name().to_lowercase();
+        let name = p.name().to_string_lossy().to_lowercase();
         let name = name.trim_end_matches(".exe");
         let is_zen = name == "zen" || name == "zen browser" || name.starts_with("zen-");
         let is_subprocess = name.contains("helper") || name.contains("crashreporter");

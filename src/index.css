@@ -1,6 +1,5 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../tailwind.config.js";
 
 @layer base {
   * {
@@ -46,15 +45,26 @@
   ::-webkit-scrollbar-thumb:hover {
     background: #3d3670;
   }
+
+  /* Tailwind 4 no longer gives buttons a pointer cursor; keep v3's. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Utilities rather than component classes: Tailwind 4 only lets @apply use utilities. */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl
+         font-medium text-sm transition-all duration-150 cursor-pointer
+         disabled:opacity-40 disabled:cursor-not-allowed;
+}
+
+@utility badge {
+  @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium;
 }
 
 @layer components {
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl
-           font-medium text-sm transition-all duration-150 cursor-pointer
-           disabled:opacity-40 disabled:cursor-not-allowed;
-  }
-
   .btn-primary {
     @apply btn bg-accent text-white hover:bg-accent-hover active:scale-95
            shadow-lg shadow-accent/20;
@@ -77,12 +87,8 @@
   .input {
     @apply w-full px-3 py-2 bg-surface-overlay border border-surface-border
            rounded-xl text-sm text-white placeholder:text-muted
-           focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/30
+           focus:outline-hidden focus:border-accent focus:ring-1 focus:ring-accent/30
            transition-colors;
-  }
-
-  .badge {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium;
   }
 
   .badge-success {
@@ -123,27 +129,27 @@
   .slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    @apply w-4 h-4 rounded-full bg-white shadow;
+    @apply w-4 h-4 rounded-full bg-white shadow-sm;
   }
 
   .toggle-thumb-off {
-    @apply absolute top-0.5 left-0 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200;
+    @apply absolute top-0.5 left-0 w-5 h-5 bg-white rounded-full shadow-sm transition-transform duration-200;
     transform: translateX(2px);
   }
 
   .toggle-thumb-on {
-    @apply absolute top-0.5 left-0 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200;
+    @apply absolute top-0.5 left-0 w-5 h-5 bg-white rounded-full shadow-sm transition-transform duration-200;
     transform: translateX(22px);
   }
 
   /* Small toggle (used in extension list rows) */
   .toggle-sm-thumb-off {
-    @apply block w-4 h-4 mt-0.5 bg-white rounded-full shadow transition-transform duration-200;
+    @apply block w-4 h-4 mt-0.5 bg-white rounded-full shadow-sm transition-transform duration-200;
     transform: translateX(2px);
   }
 
   .toggle-sm-thumb-on {
-    @apply block w-4 h-4 mt-0.5 bg-white rounded-full shadow transition-transform duration-200;
+    @apply block w-4 h-4 mt-0.5 bg-white rounded-full shadow-sm transition-transform duration-200;
     transform: translateX(18px);
   }
 }

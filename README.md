@@ -122,7 +122,7 @@ npm run dev      # development build with hot-reload
 npm run build    # production installer → src-tauri/target/release/bundle/
 ```
 
-**Requirements:** Rust stable · Node.js 20+ · Windows 10/11
+**Requirements:** Rust stable · Node.js 20.19+ · Windows 10/11
 
 ---
 

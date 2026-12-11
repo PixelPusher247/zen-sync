@@ -10,11 +10,10 @@
 //! can't be passed off under another key id.
 
 use aes_gcm::{
-    aead::{Aead, KeyInit, Payload},
-    Aes256Gcm,
+    aead::{Aead, KeyInit, Nonce, Payload},
+    Aes256Gcm, Key,
 };
-use generic_array::GenericArray;
-use rand::RngCore;
+use rand::Rng;
 use sha2::{Digest, Sha256};
 
 const MAGIC: &[u8; 4] = b"ZSE2";
@@ -31,7 +30,7 @@ pub struct DataKey {
 impl DataKey {
     pub fn generate() -> Self {
         let mut bytes = [0u8; 32];
-        rand::thread_rng().fill_bytes(&mut bytes);
+        rand::rng().fill_bytes(&mut bytes);
         Self { bytes }
     }
 
@@ -96,11 +95,11 @@ pub fn decrypt(data: &[u8], key: &DataKey) -> Result<Vec<u8>, String> {
 
 /// AES-256-GCM encryption with associated data. Returns `(nonce, ciphertext)`.
 pub(crate) fn seal(key: &[u8; 32], plaintext: &[u8], aad: &[u8]) -> Result<([u8; NONCE_LEN], Vec<u8>), String> {
-    let cipher = Aes256Gcm::new(aes_gcm::Key::<Aes256Gcm>::from_slice(key));
+    let cipher = Aes256Gcm::new(&Key::<Aes256Gcm>::from(*key));
     let mut nonce = [0u8; NONCE_LEN];
-    rand::thread_rng().fill_bytes(&mut nonce);
+    rand::rng().fill_bytes(&mut nonce);
     let ciphertext = cipher
-        .encrypt(GenericArray::from_slice(&nonce), Payload { msg: plaintext, aad })
+        .encrypt(&Nonce::<Aes256Gcm>::from(nonce), Payload { msg: plaintext, aad })
         .map_err(|e| format!("Encryption error: {e}"))?;
     Ok((nonce, ciphertext))
 }
@@ -108,12 +107,10 @@ pub(crate) fn seal(key: &[u8; 32], plaintext: &[u8], aad: &[u8]) -> Result<([u8;
 /// Counterpart of `seal`. `None` if the key, nonce, data or associated data
 /// don't match.
 pub(crate) fn open(key: &[u8; 32], nonce: &[u8], ciphertext: &[u8], aad: &[u8]) -> Option<Vec<u8>> {
-    if nonce.len() != NONCE_LEN {
-        return None;
-    }
-    let cipher = Aes256Gcm::new(aes_gcm::Key::<Aes256Gcm>::from_slice(key));
+    let nonce = Nonce::<Aes256Gcm>::try_from(nonce).ok()?;
+    let cipher = Aes256Gcm::new(&Key::<Aes256Gcm>::from(*key));
     cipher
-        .decrypt(GenericArray::from_slice(nonce), Payload { msg: ciphertext, aad })
+        .decrypt(&nonce, Payload { msg: ciphertext, aad })
         .ok()
 }
 

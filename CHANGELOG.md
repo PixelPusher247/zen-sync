@@ -5,6 +5,15 @@ Everything that changed in Zen Sync, newest first.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.2] — 2026-12-11
+
+### Changed
+
+- **Built on current versions of everything Zen Sync uses:** Tauri 2.13,
+  React 19, Vite 8, Tailwind CSS 4, TypeScript 7 and updated Rust crates
+  (keyring 4, rusqlite 0.44, zip 9 and others). Nothing changes in how Zen
+  Sync works: your GitHub sign-in and your data key stay where they are.
+
 ## [0.6.1] — 2026-11-17
 
 ### Fixed
@@ -368,6 +377,7 @@ private GitHub repository.
   replacing profile files the browser holds open.
 - In-app update banner, system tray icon, and autostart (off by default).
 
+[0.6.2]: https://github.com/PixelPusher247/zen-sync/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/PixelPusher247/zen-sync/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/PixelPusher247/zen-sync/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/PixelPusher247/zen-sync/compare/v0.5.1...v0.5.2

@@ -4,15 +4,15 @@
 
 | Tool | Version | Install |
 |------|---------|---------|
-| Rust (stable) | 1.77+ | [rustup.rs](https://rustup.rs/) |
-| Node.js | 20+ | [nodejs.org](https://nodejs.org/) |
+| Rust (stable) | 1.95+ | [rustup.rs](https://rustup.rs/) |
+| Node.js | 20.19+ | [nodejs.org](https://nodejs.org/) |
 | Windows | 10 / 11 | — |
 
 After installing Rust, verify it works:
 
 ```powershell
-rustc --version   # e.g. rustc 1.77.0
-cargo --version   # e.g. cargo 1.77.0
+rustc --version   # e.g. rustc 1.95.0
+cargo --version   # e.g. cargo 1.95.0
 ```
 
 ---

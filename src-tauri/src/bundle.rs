@@ -874,16 +874,17 @@ fn extract_prefix<R: Read + Seek>(
     dest: &Path,
 ) -> Result<(), String> {
     let indices: Vec<usize> = (0..archive.len())
-        .filter(|&i| archive.name_for_index(i).is_some_and(|n| n.starts_with(prefix)))
+        .filter(|&i| archive.name_for_index(i).is_some_and(|n| n.is_ok_and(|n| n.starts_with(prefix))))
         .collect();
     for i in indices {
         let mut file = archive.by_index(i).map_err(zip_err)?;
-        let rel = file.name()[prefix.len()..].to_string();
+        let name = file.name().map_err(zip_err)?.into_owned();
+        let rel = name[prefix.len()..].to_string();
         if rel.trim_matches('/').is_empty() {
             continue;
         }
         let target = fsutil::safe_join(dest, &rel)
-            .ok_or_else(|| format!("Unsafe path in snapshot: {}", file.name()))?;
+            .ok_or_else(|| format!("Unsafe path in snapshot: {name}"))?;
         if file.is_dir() {
             std::fs::create_dir_all(&target)
                 .map_err(|e| format!("Failed to create {}: {e}", target.display()))?;
@@ -1243,7 +1244,7 @@ mod tests {
 
     fn archive_names(bytes: &[u8]) -> Vec<String> {
         let archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
-        archive.file_names().map(str::to_string).collect()
+        archive.file_names().map(|n| n.unwrap().into_owned()).collect()
     }
 
     #[test]
